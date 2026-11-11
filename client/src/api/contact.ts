@@ -26,6 +26,6 @@ export const contactApi = {
       throw new Error(response.data.message || 'Failed to send message');
     }
 
-    return response.data;
+    return { ok: true, message: response.data.message || 'Message sent successfully' };
   },
 };

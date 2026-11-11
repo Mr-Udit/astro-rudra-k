@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import ConstellationBg from '@/components/ui-custom/ConstellationBg';
 import { toast } from 'sonner';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import api from '@/lib/api';
 
 export default function ContactPage() {
   useDocumentTitle('Contact Us');
