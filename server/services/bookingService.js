@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Booking } from "../models/BookingModel.js";
 import { AstrologerProfile } from "../models/AstrologersModel.js";
+import Payment from "../models/PaymentModel.js";
 import {
   getDayName,
   timeToMinutes,
@@ -10,6 +11,7 @@ import { getPagination } from "../utils/paginationUtil.js";
 import {
   AppError,
   BookingErrors,
+  BookingErrorCodes,
   CONSULTATION_TYPES,
   isValidConsultationType,
 } from "../utils/AppError.js";
@@ -554,48 +556,140 @@ export async function getAstrologerBookingHistory(astrologerId, query) {
    UPDATE STATUS
 ========================================================= */
 
+const TERMINAL_STATUSES = new Set(["cancelled", "expired", "completed"]);
+
+function getBookingStart(booking) {
+  const [year, month, day] = [
+    booking.bookingDate.getUTCFullYear(),
+    booking.bookingDate.getUTCMonth(),
+    booking.bookingDate.getUTCDate(),
+  ];
+  const [hours, minutes] = booking.bookingTime.split(":").map(Number);
+  const IST_OFFSET_MINUTES = 330;
+  return new Date(
+    Date.UTC(year, month, day, hours, minutes) -
+      IST_OFFSET_MINUTES * 60 * 1000,
+  );
+}
+
+async function hasCapturedPayment(bookingId) {
+  const payment = await Payment.findOne({
+    bookingId,
+    status: "captured",
+  }).lean();
+  return !!payment;
+}
+
+async function isSessionPast(booking) {
+  const start = getBookingStart(booking);
+  const end = new Date(start.getTime() + booking.duration * 60 * 1000);
+  return Date.now() > end.getTime();
+}
+
 export const updateBookingStatusService = async ({
   bookingId,
   status,
   cancelledBy,
   reason,
   refundAmount = 0,
+  requestingUser,
 }) => {
   if (!mongoose.Types.ObjectId.isValid(bookingId)) {
-    throw new Error("Invalid booking id");
+    throw new AppError(BookingErrorCodes.INVALID_STATUS_TRANSITION, "Invalid booking id");
   }
 
-  const update = {
-    status,
+  if (!requestingUser || !requestingUser.id || !requestingUser.role) {
+    throw new AppError(BookingErrorCodes.UNAUTHORIZED_STATUS_CHANGE, "Unauthorized");
+  }
+
+  const booking = await Booking.findById(bookingId).lean();
+  if (!booking) {
+    throw BookingErrors.bookingNotFound();
+  }
+
+  const { userId, astrologerId, status: currentStatus } = booking;
+  const { id: requesterId, role: requesterRole } = requestingUser;
+
+  const isOwner =
+    String(userId) === String(requesterId) ||
+    String(astrologerId) === String(requesterId) ||
+    requesterRole === "admin";
+
+  if (!isOwner) {
+    throw new AppError(
+      BookingErrorCodes.UNAUTHORIZED_STATUS_CHANGE,
+      "You are not authorized to change this booking status.",
+      403
+    );
+  }
+
+  if (TERMINAL_STATUSES.has(currentStatus)) {
+    throw new AppError(
+      BookingErrorCodes.STATUS_TRANSITION_BLOCKED,
+      `Booking is in "${currentStatus}" state and cannot be changed.`,
+      409
+    );
+  }
+
+  const allowedTransitions = {
+    user: {
+      pending: ["cancelled"],
+      confirmed: ["cancelled"],
+    },
+    astrologer: {
+      pending: ["confirmed", "cancelled"],
+      confirmed: ["completed", "cancelled"],
+    },
+    admin: {
+      pending: ["confirmed", "cancelled", "expired"],
+      confirmed: ["completed", "cancelled"],
+    },
   };
 
-  if (status === "cancelled") {
-    update.cancellation = {
-      cancelledBy,
-      reason,
-      refundAmount,
-      cancelledAt: new Date(),
-      ...(Number(refundAmount) > 0
-        ? {
-            refundState: "requested",
-            requestedAmount: Number(refundAmount),
-            requestedAt: new Date(),
-          }
-        : {}),
-    };
+  const roleTransitions = allowedTransitions[requesterRole];
+  if (!roleTransitions || !roleTransitions[currentStatus]?.includes(status)) {
+    throw new AppError(
+      BookingErrorCodes.INVALID_STATUS_TRANSITION,
+      `Cannot transition from "${currentStatus}" to "${status}" for role "${requesterRole}".`,
+      400
+    );
   }
 
-  const booking = await Booking.findByIdAndUpdate(
+  if (status === "cancelled") {
+    const canceller = requesterRole === "user" ? "user" : "astrologer";
+    return cancelBooking(bookingId, requesterId, canceller, reason || "", refundAmount);
+  }
+
+  if (status === "completed") {
+    const paid = await hasCapturedPayment(bookingId);
+    if (!paid) {
+      throw new AppError(
+        BookingErrorCodes.INVALID_STATUS_TRANSITION,
+        "Cannot complete booking: payment not captured.",
+        400
+      );
+    }
+    const past = await isSessionPast(booking);
+    if (!past) {
+      throw new AppError(
+        BookingErrorCodes.INVALID_STATUS_TRANSITION,
+        "Cannot complete booking: session has not ended yet.",
+        400
+      );
+    }
+  }
+
+  const updated = await Booking.findByIdAndUpdate(
     bookingId,
-    { $set: update },
+    { $set: { status } },
     { new: true },
   );
 
-  if (!booking) {
-    throw new Error("Booking not found");
+  if (!updated) {
+    throw BookingErrors.bookingNotFound();
   }
 
-  return booking;
+  return updated;
 };
 
 /* =========================================================

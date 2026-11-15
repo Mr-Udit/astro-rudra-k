@@ -53,6 +53,10 @@ export const BookingErrorCodes = {
   INVALID_TIME_FORMAT: 'INVALID_TIME_FORMAT',
   INVALID_CONSULTATION_TYPE: 'INVALID_CONSULTATION_TYPE',
   BOOKING_NOT_FOUND: 'BOOKING_NOT_FOUND',
+  UNAUTHORIZED_STATUS_CHANGE: 'UNAUTHORIZED_STATUS_CHANGE',
+  INVALID_STATUS_TRANSITION: 'INVALID_STATUS_TRANSITION',
+  STATUS_TRANSITION_BLOCKED: 'STATUS_TRANSITION_BLOCKED',
+  USE_CANCEL_ENDPOINT: 'USE_CANCEL_ENDPOINT',
 };
 
 /**
@@ -125,6 +129,34 @@ export const BookingErrors = {
     new AppError(
       BookingErrorCodes.VALIDATION_ERROR,
       details || 'Booking validation failed.'
+    ),
+
+  unauthorizedStatusChange: () =>
+    new AppError(
+      BookingErrorCodes.UNAUTHORIZED_STATUS_CHANGE,
+      'You are not authorized to change this booking status.',
+      403
+    ),
+
+  invalidStatusTransition: (currentStatus, newStatus, role) =>
+    new AppError(
+      BookingErrorCodes.INVALID_STATUS_TRANSITION,
+      `Cannot transition from "${currentStatus}" to "${newStatus}" for role "${role}".`,
+      400
+    ),
+
+  statusTransitionBlocked: (currentStatus) =>
+    new AppError(
+      BookingErrorCodes.STATUS_TRANSITION_BLOCKED,
+      `Booking is in "${currentStatus}" state and cannot be changed.`,
+      409
+    ),
+
+  useCancelEndpoint: () =>
+    new AppError(
+      BookingErrorCodes.USE_CANCEL_ENDPOINT,
+      'Use the cancel endpoint to cancel a booking.',
+      400
     ),
 };
 

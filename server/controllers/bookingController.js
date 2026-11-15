@@ -327,9 +327,9 @@ export const updateBookingStatusController = async (req, res) => {
     const booking = await updateBookingStatusService({
       bookingId: id,
       status,
-      cancelledBy: status === "cancelled" ? "astrologer" : null,
       reason,
       refundAmount,
+      requestingUser: req.user,
     });
 
     return res.json({
@@ -338,9 +338,20 @@ export const updateBookingStatusController = async (req, res) => {
       data: booking,
     });
   } catch (err) {
-    return res.status(400).json({
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json(err.toJSON());
+    }
+    console.error("[STATUS UPDATE ERROR]", {
+      error: err.message,
+      bookingId: req.params.id,
+      userId: req.user?.id,
+    });
+    return res.status(500).json({
       ok: false,
-      message: err.message,
+      error: {
+        code: "INTERNAL_SERVER_ERROR",
+        message: "An unexpected error occurred.",
+      },
     });
   }
 };
