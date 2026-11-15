@@ -30,6 +30,9 @@ const AstrologerDashboard = lazy(() => import('@/pages/AstrologerDashboard'));
 const AdminDashboard = lazy(() => import('@/pages/AdminDashboard'));
 const KundliGeneratorPage = lazy(() => import('@/pages/KundliGeneratorPage'));
 const ConsultationPage = lazy(() => import('@/pages/ConsultationPage'));
+const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'));
+const TermsPage = lazy(() => import('@/pages/TermsPage'));
+const RefundPage = lazy(() => import('@/pages/RefundPage'));
 
 // Loading Fallback
 const PageLoader = () => (
@@ -73,6 +76,9 @@ function AppContent() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/kundli" element={<KundliGeneratorPage />} />
             <Route path="/consultation/:id" element={<ConsultationPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/refund" element={<RefundPage />} />
 
             <Route
               path="/complete-profile"
