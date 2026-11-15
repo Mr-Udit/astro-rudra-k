@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Facebook, Twitter, Instagram, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { SOCIAL_LINKS } from '@/lib/config';
 
 export default function Footer() {
   const quickLinks = [
@@ -45,19 +46,24 @@ export default function Footer() {
             </p>
             <div className="flex gap-3">
               {[
-                { key: 'facebook', Icon: Facebook },
-                { key: 'twitter', Icon: Twitter },
-                { key: 'instagram', Icon: Instagram },
-                { key: 'youtube', Icon: Youtube },
-              ].map(({ key, Icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="w-10 h-10 rounded-full bg-accent flex items-center justify-center hover:bg-gradient-to-br hover:from-[hsl(var(--gold))] hover:to-[hsl(var(--gold))] transition-all duration-300 hover:-translate-y-1"
-                >
-                  <Icon className="w-5 h-5" />
-                </button>
-              ))}
+                { key: 'facebook', Icon: Facebook, url: SOCIAL_LINKS.facebook, label: 'Facebook' },
+                { key: 'x', Icon: Twitter, url: SOCIAL_LINKS.x, label: 'X (Twitter)' },
+                { key: 'instagram', Icon: Instagram, url: SOCIAL_LINKS.instagram, label: 'Instagram' },
+                { key: 'youtube', Icon: Youtube, url: SOCIAL_LINKS.youtube, label: 'YouTube' },
+              ]
+                .filter(({ url }) => url)
+                .map(({ key, Icon, url, label }) => (
+                  <a
+                    key={key}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="w-10 h-10 rounded-full bg-accent flex items-center justify-center hover:bg-gradient-to-br hover:from-[hsl(var(--gold))] hover:to-[hsl(var(--gold))] transition-all duration-300 hover:-translate-y-1"
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                ))}
             </div>
           </div>
 
