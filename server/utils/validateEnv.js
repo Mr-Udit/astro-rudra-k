@@ -19,6 +19,11 @@ const REQUIRED_VARS = {
     required: true,
     description: "JWT expiration time (e.g., '7d')"
   },
+  JWT_PROFILE_EXPIRY: {
+    required: false,
+    default: "15m",
+    description: "Profile token expiry for incomplete profiles (e.g., '15m')"
+  },
   MONGO_URI: {
     required: true,
     validateFn: (value) => {
@@ -58,8 +63,68 @@ const REQUIRED_VARS = {
     description: "Razorpay webhook signing secret"
   },
   REDIS_URL: {
-    required: false,
+    required: true,
     description: "Redis connection URL for slot locking, caching, and queues"
+  },
+  // Email (Nodemailer) - required for contact form, OTP emails, refund notifications
+  SMTP_HOST: {
+    required: false,
+    default: "smtp.gmail.com",
+    description: "SMTP server host"
+  },
+  SMTP_PORT: {
+    required: false,
+    default: "465",
+    validateFn: (value) => {
+      const port = parseInt(value, 10);
+      return !isNaN(port) && port > 0 && port < 65536;
+    },
+    description: "SMTP server port"
+  },
+  SMTP_SECURE: {
+    required: false,
+    default: "true",
+    validateFn: (value) => ["true", "false"].includes(value),
+    description: "Use SSL/TLS for SMTP (true for port 465, false for 587)"
+  },
+  SMTP_USER: {
+    required: true,
+    description: "SMTP username (email address)"
+  },
+  SMTP_PASS: {
+    required: true,
+    minLength: 1,
+    description: "SMTP password or app password"
+  },
+  // Cloudinary - required for avatar upload signatures
+  CLOUD_NAME: {
+    required: true,
+    description: "Cloudinary cloud name"
+  },
+  API_KEY: {
+    required: true,
+    minLength: 10,
+    description: "Cloudinary API key"
+  },
+  API_SECRET: {
+    required: true,
+    minLength: 10,
+    description: "Cloudinary API secret"
+  },
+  RAZORPAY_KEY_ID: {
+    required: true,
+    minLength: 10,
+    description: "Razorpay public key"
+  },
+  RAZORPAY_SECRET: {
+    required: true,
+    minLength: 10,
+    description: "Razorpay secret used for signature validation"
+  },
+  RAZORPAY_WEBHOOK_SECRET: {
+    required: true,
+    minLength: 10,
+    description: "Razorpay webhook signing secret"
   },
   JAAS_APP_ID: {
     required: false,
@@ -177,9 +242,27 @@ export function getEnvConfig() {
   return {
     JWT_SECRET: process.env.JWT_SECRET,
     JWT_EXPIRY: process.env.JWT_EXPIRY,
+    JWT_PROFILE_EXPIRY: process.env.JWT_PROFILE_EXPIRY || "15m",
     NODE_ENV: process.env.NODE_ENV,
     MONGO_URI: process.env.MONGO_URI,
     PORT: parseInt(process.env.PORT || "4000", 10),
+    REDIS_URL: process.env.REDIS_URL,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: parseInt(process.env.SMTP_PORT || "465", 10),
+    SMTP_SECURE: process.env.SMTP_SECURE === "true",
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    CLOUD_NAME: process.env.CLOUD_NAME,
+    API_KEY: process.env.API_KEY,
+    API_SECRET: process.env.API_SECRET,
+    RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
+    RAZORPAY_SECRET: process.env.RAZORPAY_SECRET,
+    RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
+    JAAS_APP_ID: process.env.JAAS_APP_ID,
+    JAAS_API_KEY_ID: process.env.JAAS_API_KEY_ID,
+    JAAS_PRIVATE_KEY: process.env.JAAS_PRIVATE_KEY,
+    JAAS_PRIVATE_KEY_BASE64: process.env.JAAS_PRIVATE_KEY_BASE64,
+    JAAS_JOIN_WINDOW_MINUTES: parseInt(process.env.JAAS_JOIN_WINDOW_MINUTES || "10", 10),
     IS_PRODUCTION: process.env.NODE_ENV === "production",
     IS_DEVELOPMENT: process.env.NODE_ENV === "development"
   };
