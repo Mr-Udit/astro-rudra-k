@@ -71,21 +71,24 @@ export default function KundliGeneratorPage() {
 
     if (!validateForm()) return;
 
+    const kundliAppUrl = import.meta.env.VITE_KUNDLI_APP_URL;
+    if (!kundliAppUrl) {
+      setError('Kundli generator is coming soon. Please check back later.');
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      // Call external Kundli API or generate basic kundli
-      const response = await fetch(`${import.meta.env.VITE_KUNDLI_APP_URL || 'https://kundli.example.com'}/api/generate`, {
+      const response = await fetch(`${kundliAppUrl}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
       if (!response.ok) {
-        // Fallback: Generate basic kundli data
-        const kundliData = generateBasicKundli(formData);
-        setKundliResult(kundliData);
-        toast.success('Kundli generated successfully!');
+        setError('Failed to generate Kundli. Please try again later.');
         return;
       }
 
@@ -93,16 +96,11 @@ export default function KundliGeneratorPage() {
       setKundliResult(data);
       toast.success('Kundli generated successfully!');
     } catch {
-      // Fallback: Generate basic kundli data
-      const kundliData = generateBasicKundli(formData);
-      setKundliResult(kundliData);
-      toast.success('Kundli generated (using fallback data)');
+      setError('Failed to generate Kundli. Please try again later.');
     } finally {
       setIsLoading(false);
     }
   };
-
-  const generateBasicKundli = (data: typeof formData) => {
     // Generate basic kundli data for display
     const zodiacSigns = [
       'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -348,15 +346,22 @@ export default function KundliGeneratorPage() {
                     <p className="text-sm text-muted-foreground mb-4">
                       For detailed analysis, remedies, and personalized consultation:
                     </p>
-                    <a
-                      href={import.meta.env.VITE_KUNDLI_APP_URL || 'https://kundli.example.com'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white rounded-lg hover:from-primary/80 hover:to-secondary/80 transition-all duration-200"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Get Detailed Analysis
-                    </a>
+                    {import.meta.env.VITE_KUNDLI_APP_URL && (
+                      <a
+                        href={import.meta.env.VITE_KUNDLI_APP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white rounded-lg hover:from-primary/80 hover:to-secondary/80 transition-all duration-200"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Get Detailed Analysis
+                      </a>
+                    )}
+                    {!import.meta.env.VITE_KUNDLI_APP_URL && (
+                      <p className="text-sm text-muted-foreground">
+                        External analysis service coming soon.
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
