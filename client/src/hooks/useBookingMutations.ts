@@ -28,8 +28,9 @@ export function useCreateBooking() {
         mutationFn: async (payload: CreateBookingPayload) => {
             const { astrologer, consultationType, date, time, userDetails } = payload;
 
-            // Format data for backend
-            const formattedDate = date.toISOString().split('T')[0];
+            // Format data for backend - use local date components to avoid UTC shift
+            // The server expects YYYY-MM-DD as the calendar date in the user's local timezone
+            const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
             const consultationTypeMap: Record<string, string> = {
                 audio: 'voice_call',
                 video: 'video_call',

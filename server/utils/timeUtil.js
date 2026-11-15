@@ -12,7 +12,12 @@ const DAY_NAMES = [
 
 export const getDayName = (date) => {
   const d = date instanceof Date ? date : new Date(date);
-  return DAY_NAMES[d.getUTCDay()];
+  // The date is stored as UTC midnight representing the IST calendar date.
+  // We need the day of week in IST (UTC+5:30), so we shift by IST offset.
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const istTime = d.getTime() + istOffsetMs;
+  const istDate = new Date(istTime);
+  return DAY_NAMES[istDate.getUTCDay()];
 };
 
 export const timeToMinutes = (time) => {

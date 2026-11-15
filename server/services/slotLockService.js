@@ -5,11 +5,18 @@ import { slotLockAcquireCounter } from "../monitoring/metrics.js";
 const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 const buildSlotKey = (astrologerId, bookingDate, bookingTime) => {
+  // bookingDate is already an IST calendar date stored as UTC midnight
+  // Extract the calendar date in IST
   const dateStr =
     bookingDate instanceof Date
-      ? bookingDate.toISOString().split("T")[0]
+      ? {
+          year: bookingDate.getUTCFullYear(),
+          month: String(bookingDate.getUTCMonth() + 1).padStart(2, '0'),
+          day: String(bookingDate.getUTCDate()).padStart(2, '0'),
+        }
       : bookingDate;
-  return `slot:${astrologerId}:${dateStr}:${bookingTime}`;
+  const dateStrFormatted = typeof dateStr === 'string' ? dateStr : `${dateStr.year}-${dateStr.month}-${dateStr.day}`;
+  return `slot:${astrologerId}:${dateStrFormatted}:${bookingTime}`;
 };
 
 export async function acquireSlotLock({

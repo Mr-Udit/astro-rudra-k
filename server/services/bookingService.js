@@ -46,7 +46,8 @@ const normalizeISTDate = (dateString) => {
   }
 
   const [y, m, d] = dateString.split("-").map(Number);
-  return new Date(y, m - 1, d);
+  // FIX: use Date.UTC to create date at midnight UTC for the given calendar date
+  return new Date(Date.UTC(y, m - 1, d));
 };
 
 const normalizeText = (text = "") =>

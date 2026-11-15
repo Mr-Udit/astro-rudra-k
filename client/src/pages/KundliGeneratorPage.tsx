@@ -101,58 +101,6 @@ export default function KundliGeneratorPage() {
       setIsLoading(false);
     }
   };
-    // Generate basic kundli data for display
-    const zodiacSigns = [
-      'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-      'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-    ];
-
-    // Simple calculation based on date
-    const dob = new Date(data.dateOfBirth);
-    const month = dob.getMonth();
-    const day = dob.getDate();
-
-    let sunSign = 'Aries';
-    if ((month === 0 && day >= 20) || (month === 1 && day <= 18)) sunSign = 'Aquarius';
-    else if ((month === 1 && day >= 19) || (month === 2 && day <= 20)) sunSign = 'Pisces';
-    else if ((month === 2 && day >= 21) || (month === 3 && day <= 19)) sunSign = 'Aries';
-    else if ((month === 3 && day >= 20) || (month === 4 && day <= 20)) sunSign = 'Taurus';
-    else if ((month === 4 && day >= 21) || (month === 5 && day <= 20)) sunSign = 'Gemini';
-    else if ((month === 5 && day >= 21) || (month === 6 && day <= 22)) sunSign = 'Cancer';
-    else if ((month === 6 && day >= 23) || (month === 7 && day <= 22)) sunSign = 'Leo';
-    else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) sunSign = 'Virgo';
-    else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) sunSign = 'Libra';
-    else if ((month === 9 && day >= 23) || (month === 10 && day <= 21)) sunSign = 'Scorpio';
-    else if ((month === 10 && day >= 22) || (month === 11 && day <= 21)) sunSign = 'Sagittarius';
-    else if ((month === 11 && day >= 22) || (month === 0 && day <= 19)) sunSign = 'Capricorn';
-
-    return {
-      name: data.name,
-      sunSign,
-      dateOfBirth: data.dateOfBirth,
-      timeOfBirth: data.timeOfBirth,
-      placeOfBirth: data.placeOfBirth,
-      gender: data.gender,
-      ascendant: zodiacSigns[Math.floor(Math.random() * 12)],
-      moonSign: zodiacSigns[Math.floor(Math.random() * 12)],
-      planets: {
-        sun: sunSign,
-        moon: zodiacSigns[Math.floor(Math.random() * 12)],
-        mars: zodiacSigns[Math.floor(Math.random() * 12)],
-        mercury: zodiacSigns[Math.floor(Math.random() * 12)],
-        jupiter: zodiacSigns[Math.floor(Math.random() * 12)],
-        venus: zodiacSigns[Math.floor(Math.random() * 12)],
-        saturn: zodiacSigns[Math.floor(Math.random() * 12)],
-        rahu: zodiacSigns[Math.floor(Math.random() * 12)],
-        ketu: zodiacSigns[Math.floor(Math.random() * 12)],
-      },
-      houses: Array.from({ length: 12 }, (_, i) => ({
-        house: i + 1,
-        sign: zodiacSigns[Math.floor(Math.random() * 12)],
-        planets: zodiacSigns.slice(0, Math.floor(Math.random() * 3)).join(', '),
-      })),
-    };
-  };
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-16">
@@ -452,15 +400,17 @@ export default function KundliGeneratorPage() {
                 <Button variant="outline" onClick={() => setKundliResult(null)}>
                   Generate Another
                 </Button>
-                <a
-                  href={import.meta.env.VITE_KUNDLI_APP_URL || 'https://kundli.example.com'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white rounded-lg hover:from-primary/80 hover:to-secondary/80 transition-all duration-200"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Get Detailed Analysis & Remedies
-                </a>
+                {import.meta.env.VITE_KUNDLI_APP_URL && (
+                  <a
+                    href={import.meta.env.VITE_KUNDLI_APP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white rounded-lg hover:from-primary/80 hover:to-secondary/80 transition-all duration-200"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Get Detailed Analysis & Remedies
+                  </a>
+                )}
               </div>
             </div>
           </section>
