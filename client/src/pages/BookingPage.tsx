@@ -49,7 +49,6 @@ const consultationTypes = [
     icon: Phone,
     duration: 30,
     description: 'Voice consultation with crystal clear audio',
-    price: 599, // Base price
   },
   {
     id: 'video' as const,
@@ -57,7 +56,6 @@ const consultationTypes = [
     icon: Video,
     duration: 45,
     description: 'Face-to-face consultation with video',
-    price: 999,
   },
   {
     id: 'chat' as const,
@@ -65,7 +63,6 @@ const consultationTypes = [
     icon: MessageSquare,
     duration: 60,
     description: 'Text-based consultation with instant messaging',
-    price: 399,
   },
 ];
 
@@ -212,8 +209,8 @@ export default function BookingPage() {
     setCurrentStep((prev) => Math.min(prev + 1, steps.length));
   };
 
-  const selectedType = consultationType;
-  const totalPrice = selectedType?.price || 0;
+  // Price comes from the astrologer (server charges astrologer.price regardless of type)
+  const totalPrice = selectedAstrologer?.price || 0;
   const platformFee = 50;
   const discount = 200;
   const finalTotal = totalPrice + platformFee - discount;
@@ -271,7 +268,7 @@ export default function BookingPage() {
                       </p>
                       <p className="text-xs text-muted-foreground">{type.description}</p>
                       <p className="text-sm font-medium mt-2 text-primary">
-                        ₹{type.price}
+                        ₹{selectedAstrologer?.price || 0}
                       </p>
                     </button>
                   ))}
@@ -376,7 +373,7 @@ export default function BookingPage() {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Consultation Type:</span>
                   <span className="font-medium text-primary">
-                    {selectedType?.name || 'Not selected'}
+                    {consultationType?.name || 'Not selected'}
                   </span>
                 </div>
                 {selectedDate && (
@@ -399,11 +396,11 @@ export default function BookingPage() {
                     </span>
                   </div>
                 )}
-                {selectedType && (
+                {consultationType && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Duration:</span>
                     <span className="font-medium text-primary">
-                      {selectedType.duration} minutes
+                      {consultationType.duration} minutes
                     </span>
                   </div>
                 )}

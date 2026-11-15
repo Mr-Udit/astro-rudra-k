@@ -15,17 +15,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const calculateTotal = () => {
-    if (!selectedAstrologer || !consultationType) return 0;
-
-    // Base price from astrologer
-    let total = selectedAstrologer.price;
-
-    // Adjust based on type if needed (e.g. video might be more expensive)
-    // For now, assuming price is flat or handled by backend logic, but UI might want to show diff
-    if (consultationType.id === 'video') total += 100;
-    if (consultationType.id === 'chat') total = Math.max(0, total - 100);
-
-    return total;
+    if (!selectedAstrologer) return 0;
+    return selectedAstrologer.price;
   };
 
   const createBooking = async (): Promise<string | null> => {

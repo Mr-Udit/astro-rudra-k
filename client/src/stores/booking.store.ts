@@ -63,18 +63,10 @@ export const useBookingStore = create<BookingStore>((set, get) => ({
     setUserDetails: (details) => set({ userDetails: details }),
     setBookingStep: (step) => set({ bookingStep: step }),
 
-    // Calculate total based on selected astrologer and consultation type
+    // Calculate total based on selected astrologer (server charges astrologer.price regardless of type)
     calculateTotal: () => {
-        const { selectedAstrologer, consultationType } = get();
-        if (!selectedAstrologer || !consultationType) return 0;
-
-        let total = selectedAstrologer.price;
-
-        // Adjust based on consultation type
-        if (consultationType.id === 'video') total += 100;
-        if (consultationType.id === 'chat') total = Math.max(0, total - 100);
-
-        return total;
+        const { selectedAstrologer } = get();
+        return selectedAstrologer?.price || 0;
     },
 
     // Reset all booking state
