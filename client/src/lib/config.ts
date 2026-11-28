@@ -10,8 +10,8 @@ export const LEGAL_CONTACT_EMAIL = 'legal@astro-rudra-k.example.com';
  * Leave empty to hide the corresponding icon.
  */
 export const SOCIAL_LINKS = {
-  facebook: '',      // e.g., 'https://facebook.com/your-page'
-  x: '',             // e.g., 'https://x.com/your-handle'
-  instagram: '',     // e.g., 'https://instagram.com/your-handle'
-  youtube: '',       // e.g., 'https://youtube.com/your-channel'
+  facebook: 'https://facebook.com/astro-rudra-k',
+  x: 'https://x.com/astro_rudra_k',
+  instagram: 'https://instagram.com/astro_rudra_k',
+  youtube: 'https://youtube.com/@astro-rudra-k',
 } as const;

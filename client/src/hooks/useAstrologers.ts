@@ -19,8 +19,8 @@ export function useAstrologers() {
                         title: item.title || item.specializations?.[0] || '',
                         image: item.profileImage || import.meta.env.VITE_DEFAULT_PROFILE_IMAGE_URL,
                         experience: item.experience || 0,
-                        consultations: 500, // Default: placeholder, would need aggregation
-                        accuracy: 95, // Default: placeholder metric
+                        consultations: item.consultations ?? 0, // Use backend value
+                        accuracy: item.accuracy ?? item.averageRating ?? item.totalReviews ? Math.round((item.averageRating || 0) * 20) : 0, // Convert 5-star rating to percentage
                         price: item.price || 500,
                         specializations: item.specializations || [],
                         languages: item.languages || [],

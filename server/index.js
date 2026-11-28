@@ -102,7 +102,19 @@ app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 app.use(
   helmet({
     crossOriginEmbedderPolicy: false,
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://8x8.vc"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "https://fonts.googleapis.com"],
+        imgSrc: ["'self'", "data:", "https:", "blob:"],
+        frameSrc: ["'self'", "https://8x8.vc"],
+        connectSrc: ["'self'", "https://8x8.vc", "wss://8x8.vc"],
+        frameAncestors: ["'none'"],
+        formAction: ["'self'"],
+      },
+    },
     strictTransportSecurity: isProduction
       ? { maxAge: 31536000, includeSubDomains: true }
       : false,
@@ -160,8 +172,40 @@ app.get("/metrics", metricsHandler);
 // ------------------------------------------------------------------------------------
 // HEALTH CHECK
 // --------------------------------------------------------------------------------------
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ ok: true });
+app.get("/api/health", async (req, res) => {
+  let mongoStatus = "unknown";
+  let redisStatus = "unknown";
+
+  try {
+    // Quick MongoDB ping (uses existing connection pool)
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.db.admin().ping();
+      mongoStatus = "healthy";
+    } else {
+      mongoStatus = "disconnected";
+    }
+  } catch {
+    mongoStatus = "error";
+  }
+
+  try {
+    // Quick Redis ping
+    if (redis.status === "ready") {
+      await redis.ping();
+      redisStatus = "healthy";
+    } else {
+      redisStatus = "disconnected";
+    }
+  } catch {
+    redisStatus = "error";
+  }
+
+  const isHealthy = mongoStatus === "healthy" && redisStatus === "healthy";
+  res.status(isHealthy ? 200 : 503).json({
+    ok: isHealthy,
+    mongo: mongoStatus,
+    redis: redisStatus,
+  });
 });
 
 // ------------------------------------------------------------------------------------
@@ -177,7 +221,7 @@ app.use((req, res) => {
 // ------------------------------------------------------------------------------------
 // GLOBAL ERROR HANDLER
 // ------------------------------------------------------------------------------------
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   const message = isProduction
     ? "Internal Server Error"
     : err.message;

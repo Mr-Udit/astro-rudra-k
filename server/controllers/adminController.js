@@ -196,7 +196,7 @@ export const adminDeleteUser = async (req, res) => {
     }
 
     // Delete the user (this will also delete related astrologer profile if exists)
-    const deleteResult = await User.findByIdAndDelete(id);
+    const _deleteResult = await User.findByIdAndDelete(id);
     logger.debug("User deleted", { userId: id });
 
     // Also delete astrologer profile if exists

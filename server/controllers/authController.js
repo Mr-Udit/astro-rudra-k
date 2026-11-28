@@ -181,7 +181,7 @@ export async function register(req, res) {
 /* ------------------------------------------------------------------
    LOGIN
 ------------------------------------------------------------------ */
-export async function login(req, res, next) {
+export async function login(req, res, _next) {
   try {
     const { username, role, action, otp } = req.body;
 
@@ -459,7 +459,7 @@ export async function logout(req, res) {
       ok: true,
       message: "Logged out successfully.",
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({
       ok: false,
       message: "Logout failed",
@@ -553,7 +553,7 @@ export async function verifySession(req, res) {
     // If role is unexpected
     console.log("Unexpected role in token:", role);
     return res.json({ ok: true, user: null });
-  } catch (err) {
+  } catch {
     return res.status(500).json({
       ok: false,
       message: "Session verification failed",

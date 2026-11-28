@@ -7,14 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import type { Testimonial } from '@/types';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
-const hardcodedServices = [
+const services = [
   {
-    id: '1',
+    id: 'audio',
     name: 'Audio Consultation',
     description: 'Personalized audio consultation with experienced astrologers',
     icon: 'headphones',
-    price: 499,
-    duration: '30 mins',
+    duration: '30 minutes',
     features: [
       '30-minute audio call',
       'Birth chart analysis',
@@ -23,12 +22,11 @@ const hardcodedServices = [
     ]
   },
   {
-    id: '2', 
+    id: 'video',
     name: 'Video Consultation',
     description: 'Face-to-face video consultation for detailed analysis',
     icon: 'video',
-    price: 799,
-    duration: '45 mins',
+    duration: '45 minutes',
     features: [
       '45-minute video call',
       'Live chart reading',
@@ -37,12 +35,11 @@ const hardcodedServices = [
     ]
   },
   {
-    id: '3',
-    name: 'Chat Consultation', 
+    id: 'chat',
+    name: 'Chat Consultation',
     description: 'Text-based consultation for quick queries',
     icon: 'message',
-    price: 299,
-    duration: 'Unlimited',
+    duration: '60 minutes',
     features: [
       'Unlimited chat session',
       'Written guidance',
@@ -51,11 +48,10 @@ const hardcodedServices = [
     ]
   },
   {
-    id: '4',
+    id: 'kundli',
     name: 'Kundli Generator',
     description: 'Generate accurate birth chart with detailed analysis',
     icon: 'star',
-    price: 199,
     duration: 'Instant',
     features: [
       'Accurate birth chart',
@@ -68,7 +64,6 @@ const hardcodedServices = [
 
 export default function ServicesPage() {
   useDocumentTitle('Services');
-  const [services] = useState(hardcodedServices);
   const [testimonials] = useState<Testimonial[]>([
     {
       id: '1',
@@ -151,23 +146,16 @@ export default function ServicesPage() {
                         <h3 className="font-serif text-xl font-bold text-primary mb-2">{service.name}</h3>
                         <p className="text-muted-foreground mb-4">{service.description}</p>
                       </div>
-                      <Badge variant="secondary" className="bg-background text-primary border-accent">
-                        ₹{service.price}
-                      </Badge>
                     </div>
-                    
+
                     <div className="mb-4">
                       <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                         <div className="flex items-center gap-1">
                           <Clock className="w-4 h-4" />
                           <span>{service.duration}</span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <IndianRupee className="w-4 h-4" />
-                          <span>Per session</span>
-                        </div>
                       </div>
-                      
+
                       <div className="mb-4">
                         <h4 className="font-medium text-primary mb-2">Features:</h4>
                         <ul className="space-y-1">
@@ -180,9 +168,9 @@ export default function ServicesPage() {
                         </ul>
                       </div>
                     </div>
-                    
-                    {service.name === 'Kundli Generator' ? (
-                      <a 
+
+                    {service.id === 'kundli' ? (
+                      <a
                         href={import.meta.env.VITE_KUNDLI_APP_URL}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -91,6 +91,10 @@ export interface AstrologerApiResponse {
     languages: string[];        // optional set by admin
     bio?: string;
     experienceSummary?: string;
+    consultations?: number;     // total completed consultations
+    averageRating?: number;     // 0-5 rating
+    totalReviews?: number;      // total review count
+    accuracy?: number;          // percentage accuracy (derived from rating)
     // previous contract had embedded user object; it's no longer used
 }
 

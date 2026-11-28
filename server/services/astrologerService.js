@@ -132,6 +132,8 @@ export const listAstrologers = async () => {
       specializations: 1,
       languages: 1,
       profileImage: 1,
+      averageRating: 1,
+      totalReviews: 1,
     },
   )
     .sort({ experience: -1, createdAt: -1 })

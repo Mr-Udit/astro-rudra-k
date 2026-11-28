@@ -12,7 +12,6 @@ import {
   AppError,
   BookingErrors,
   BookingErrorCodes,
-  CONSULTATION_TYPES,
   isValidConsultationType,
 } from "../utils/AppError.js";
 import { logger } from "../utils/logger.js";
@@ -38,7 +37,7 @@ import { bookingCreatedCounter, bookingFailedCounter } from "../monitoring/metri
    HELPERS
 ========================================================= */
 
-const IST_OFFSET_MINUTES = 330;
+const _IST_OFFSET_MINUTES = 330;
 
 const normalizeISTDate = (dateString) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
@@ -50,7 +49,7 @@ const normalizeISTDate = (dateString) => {
   return new Date(Date.UTC(y, m - 1, d));
 };
 
-const normalizeText = (text = "") =>
+const _normalizeText = (text = "") =>
   text
     .trim()
     .toLowerCase()
@@ -142,7 +141,7 @@ async function validateSlotAvailability({
 /**
  * Helper: convert minutes to HH:mm format
  */
-function timeMinutesToHHMM(minutes) {
+function _timeMinutesToHHMM(minutes) {
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
@@ -590,7 +589,7 @@ async function isSessionPast(booking) {
 export const updateBookingStatusService = async ({
   bookingId,
   status,
-  cancelledBy,
+  _cancelledBy,
   reason,
   refundAmount = 0,
   requestingUser,

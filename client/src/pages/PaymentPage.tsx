@@ -3,10 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Shield, Check } from "lucide-react";
 
 import { useBookingStore } from "@/stores/booking.store";
-import {
-  useCreateBooking,
-  useUpdateBookingStatus,
-} from "@/hooks/useBookingMutations";
+import { useCreateBooking } from "@/hooks/useBookingMutations";
 
 import StepIndicator from "@/components/ui-custom/StepIndicator";
 import { Button } from "@/components/ui/button";
@@ -28,10 +25,8 @@ export default function PaymentPage() {
   const selectedTime = useBookingStore((s) => s.selectedTime);
   const userDetails = useBookingStore((s) => s.userDetails);
   const resetBooking = useBookingStore((s) => s.resetBooking);
-  const calculateTotal = useBookingStore((s) => s.calculateTotal);
 
   const createBookingMutation = useCreateBooking();
-  const updateStatusMutation = useUpdateBookingStatus();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -109,9 +104,7 @@ export default function PaymentPage() {
         ]
       : consultationTypes.audio;
 
-  const estimatedTotal = calculateTotal();
-  const payableAmount =
-    bookingRecord?.amount ?? bookingRecord?.price ?? estimatedTotal;
+  const payableAmount = bookingRecord?.price ?? selectedAstrologer?.price ?? 0;
 
   const ensureBooking = async () => {
     if (bookingRecord?.id) return bookingRecord.id;
@@ -148,11 +141,6 @@ export default function PaymentPage() {
   const handleVerified = async () => {
     try {
       const bookingId = bookingRecord?.id || (await ensureBooking());
-
-      await updateStatusMutation.mutateAsync({
-        bookingId,
-        status: "confirmed",
-      });
 
       setIsSuccess(true);
       toast.success("Payment successful!");

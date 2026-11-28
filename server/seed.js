@@ -229,7 +229,7 @@ const testAdmin = {
 };
 
 const consultationTypes = ["voice_call", "video_call", "chat"];
-const bookingStatuses = ["pending", "confirmed", "completed", "cancelled"];
+const _bookingStatuses = ["pending", "confirmed", "completed", "cancelled"];
 
 const sampleProblemStatements = [
   "Career guidance needed - confused between two job offers",
@@ -258,11 +258,11 @@ function getRandomElement(array) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
-function formatDateForBooking(date) {
+function _formatDateForBooking(date) {
   return date.toISOString().split("T")[0];
 }
 
-function getRandomTime() {
+function _getRandomTime() {
   const hours = Math.floor(Math.random() * 12) + 9; // 9 AM to 9 PM
   const minutes = Math.random() > 0.5 ? "30" : "00";
   const period = hours >= 12 ? "PM" : "AM";

@@ -69,7 +69,7 @@ export async function metricsHandler(req, res) {
     res.setHeader("Content-Type", metricsRegistry.contentType);
     const body = await metricsRegistry.metrics();
     res.status(200).end(body);
-  } catch (err) {
+  } catch {
     res.status(500).json({ ok: false, message: "Failed to generate metrics" });
   }
 }

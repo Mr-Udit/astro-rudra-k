@@ -15,8 +15,6 @@
  * - Safe to log: user IDs (ObjectId), booking IDs, error codes, timestamps
  */
 
-import morgan from "morgan";
-
 const isProduction = process.env.NODE_ENV === "production";
 const logLevel = process.env.LOG_LEVEL || (isProduction ? "error" : "info");
 const debugEnabled = process.env.DEBUG === "true" && !isProduction;

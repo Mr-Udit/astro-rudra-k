@@ -1,0 +1,32 @@
+{
+  "name": "astro-rudra-k",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vedic Astrology Consultation Marketplace - Full Stack Application",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build": "npm run build:server && npm run build:client",
+    "build:server": "cd server && npm install --production",
+    "build:client": "cd client && npm run build",
+    "start": "cd server && npm start",
+    "lint": "npm run lint:server && npm run lint:client",
+    "lint:server": "cd server && npx eslint .",
+    "lint:client": "cd client && npm run lint",
+    "test": "npm run test:server",
+    "test:server": "cd server && node --test tests/edge-cases.test.js",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "db:migrate": "cd server && node scripts/migrate.js",
+    "db:seed": "cd server && node scripts/seed.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

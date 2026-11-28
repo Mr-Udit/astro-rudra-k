@@ -24,7 +24,7 @@ router.post(
   "/register",
   authLimiter,
   otpVerifyLimiter,
-  // csrfProtection, // CSRF protection for state-changing request
+  csrfProtection,
   register,
 );
 
@@ -32,7 +32,7 @@ router.post(
   "/login",
   authLimiter,
   otpVerifyLimiter,
-  // csrfProtection, // CSRF protection for state-changing request
+  csrfProtection,
   login,
 );
 
@@ -54,14 +54,14 @@ router.get(
 router.post(
   "/logout",
   authRequired({ allowedTokenTypes: ["auth", "profile"] }),
-  // csrfProtection, // CSRF protection for state-changing request
+  csrfProtection,
   logout,
 );
 
 router.post(
   "/check-username",
   apiLimiter,
-  // csrfProtection, // CSRF protection for state-changing request
+  csrfProtection,
   checkUsernameAvailability,
 );
 

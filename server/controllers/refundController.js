@@ -24,7 +24,7 @@ const sendRefundEmail = async (booking, event, amount) => {
 const isValidAmount = (value) =>
   Number.isFinite(Number(value)) && Number(value) > 0;
 
-const refundableAmount = (payment) =>
+const _refundableAmount = (payment) =>
   Math.max(0, Number(payment.amount || 0) - Number(payment.refundedAmount || 0));
 
 export const listRefundRequests = async (req, res) => {

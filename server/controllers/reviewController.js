@@ -143,7 +143,7 @@ export const listAstrologerReviews = async (req, res) => {
         createdAt: r.createdAt,
       })),
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({
       ok: false,
       message: "Failed to fetch reviews",
@@ -197,7 +197,7 @@ export const getFeaturedTestimonials = async (req, res) => {
       ok: true,
       data,
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({
       ok: false,
       message: "Failed to fetch testimonials",

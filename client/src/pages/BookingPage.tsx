@@ -210,10 +210,7 @@ export default function BookingPage() {
   };
 
   // Price comes from the astrologer (server charges astrologer.price regardless of type)
-  const totalPrice = selectedAstrologer?.price || 0;
-  const platformFee = 50;
-  const discount = 200;
-  const finalTotal = totalPrice + platformFee - discount;
+  const finalTotal = selectedAstrologer?.price || 0;
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-16">
@@ -406,22 +403,10 @@ export default function BookingPage() {
                 )}
               </div>
 
-              {/* Price Breakdown */}
-              <div className="border-t border-border pt-4 mb-6 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Consultation Fee</span>
-                  <span>₹{totalPrice}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Platform Fee</span>
-                  <span>₹{platformFee}</span>
-                </div>
-                <div className="flex justify-between text-sm text-success">
-                  <span>First Time Discount (20%)</span>
-                  <span>-₹{discount}</span>
-                </div>
-                <div className="flex justify-between text-lg font-bold text-primary pt-2 border-t border-border">
-                  <span>Total Amount</span>
+              {/* Total Amount */}
+              <div className="border-t border-border pt-4 mb-6">
+                <div className="flex justify-between text-lg font-bold text-primary">
+                  <span className="text-base font-normal text-muted-foreground">Total Amount</span>
                   <span>₹{finalTotal}</span>
                 </div>
               </div>

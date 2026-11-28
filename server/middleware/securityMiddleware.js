@@ -1,5 +1,3 @@
-import helmet from "helmet";
-
 /*
   High-performance security middleware
   Hardened for large-scale Express deployments

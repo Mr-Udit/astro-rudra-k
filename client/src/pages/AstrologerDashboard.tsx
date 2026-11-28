@@ -114,15 +114,11 @@ export default function AstrologerDashboard() {
     setScheduleLoading(true);
     try {
       const slots = await astrologersApi.getAvailability(user._id);
-      setAvailability(slots.length ? slots : [
-        { day: 'Monday', startTime: '08:00', endTime: '20:00' },
-      ]);
+      setAvailability(slots.length ? slots : []);
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || 'Failed to load availability';
       toast.error(msg);
-      setAvailability([
-        { day: 'Monday', startTime: '08:00', endTime: '20:00' },
-      ]);
+      setAvailability([]);
     } finally {
       setScheduleLoading(false);
     }
@@ -137,7 +133,7 @@ export default function AstrologerDashboard() {
   const addSlot = () => {
     setAvailability((prev) => [
       ...prev,
-      { day: 'Monday', startTime: '08:00', endTime: '20:00' },
+      { day: 'Monday', startTime: '', endTime: '' },
     ]);
   };
 

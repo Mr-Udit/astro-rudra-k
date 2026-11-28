@@ -43,9 +43,24 @@ cloudinary.config({
 
 export const getUploadSignature = (req, res) => {
   const timestamp = Math.floor(Date.now() / 1000);
+  const role = req.user?.role;
+
+  // Scope signatures by role: astrologers → astrologer-profile, users → user-avatar
+  const folder = role === 'astrologer' ? 'astro-rudra-k/astrologers' : 'astro-rudra-k/users';
+  const allowedFormats = ['jpg', 'jpeg', 'png', 'webp'];
+  const maxFileSize = 5 * 1024 * 1024; // 5MB
+
+  const params = {
+    timestamp,
+    folder,
+    allowed_formats: allowedFormats.join(','),
+    max_file_size: maxFileSize,
+    // Optional: use upload preset if configured
+    // upload_preset: role === 'astrologer' ? 'astro-profile' : 'user-avatar',
+  };
 
   const signature = cloudinary.utils.api_sign_request(
-    { timestamp },
+    params,
     API_SECRET
   );
 
@@ -55,7 +70,10 @@ export const getUploadSignature = (req, res) => {
       timestamp,
       signature,
       cloudName: CLOUD_NAME,
-      apiKey: API_KEY
+      apiKey: API_KEY,
+      folder,
+      allowedFormats,
+      maxFileSize,
     }
   });
 };

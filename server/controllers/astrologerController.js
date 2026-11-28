@@ -8,7 +8,6 @@ import {
   setAstrologerStatus,
 } from "../services/astrologerService.js";
 import { redis } from "../config/redisClient.js";
-import { logger } from "../utils/logger.js";
 
 /*
   ASTROLOGER CONTROLLER — SCALE OPTIMIZED
